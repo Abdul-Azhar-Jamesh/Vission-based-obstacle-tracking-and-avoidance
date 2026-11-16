@@ -1,4 +1,7 @@
 
+import os
+from pathlib import Path
+
 import cv2
 import numpy as np
 import torch
@@ -13,12 +16,12 @@ from collections import deque
 
 DEVICE="cuda" if torch.cuda.is_available() else "cpu"
 
-ESP32_IP="172.20.10.9"
-ESP32_CAPTURE_URL="http://172.20.10.8/capture"
+ESP32_IP=os.environ.get("ESP32_IP", "172.20.10.9")
+ESP32_CAPTURE_URL=os.environ.get("ESP32_CAPTURE_URL", "http://172.20.10.8/capture")
 
 ESP32_SERVO_URL=f"http://{ESP32_IP}/servo"
 
-YOLO_WEIGHTS=r"C:\Users\azhar\Downloads\Robotics\run\content\runs\detect\underwater_detection\weights\best.pt"
+YOLO_WEIGHTS=Path(os.environ.get("YOLO_WEIGHTS", Path(__file__).resolve().parent / "models" / "best.pt"))
 
 YOLO_SIZE=320
 YOLO_SKIP_FRAMES=6
@@ -47,21 +50,6 @@ SERVO_INTERVAL=0.12
 servo_energy=0
 
 risk_history=deque(maxlen=10)
-
-# LOGGING
-log_file=open("experiment_log.csv","w",newline="")
-writer=csv.writer(log_file)
-writer.writerow([
-"time",
-"risk",
-"force",
-"yaw_error",
-"servo_angle",
-"latency",
-"detection_fps",
-"control_fps",
-"density"
-])
 
 # UDP IMU LISTENER
 def imu_listener():
@@ -162,8 +150,27 @@ def run():
     global last_servo_time
     global servo_energy
 
+    if not YOLO_WEIGHTS.is_file():
+        raise FileNotFoundError(f"Model not found: {YOLO_WEIGHTS}. Set YOLO_WEIGHTS to your trained .pt file.")
+
     model=YOLO(YOLO_WEIGHTS)
     model.fuse()
+
+    # LOGGING
+    log_file=open("experiment_log.csv","w",newline="")
+    writer=csv.writer(log_file)
+    writer.writerow([
+    "time",
+    "risk",
+    "force",
+    "yaw_error",
+    "servo_angle",
+    "latency",
+    "detection_fps",
+    "control_fps",
+    "density"
+    ])
+
 
     imu_thread=threading.Thread(target=imu_listener,daemon=True)
     imu_thread.start()

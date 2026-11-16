@@ -4,6 +4,33 @@ A vision-inertial navigation framework for autonomous robotic fish that combines
 
 The system follows a closed-loop **perception–decision–control** architecture in which underwater images are captured by an ESP32-CAM, enhanced using HPNN-guided AIE, processed by YOLOv8 for obstacle detection, converted into steering commands using APF, and stabilized using IMU-based PD feedback before being sent to an MG995 servo actuator.
 
+## Reproduce the controller setup
+
+Install Python dependencies in a virtual environment:
+
+```sh
+python -m pip install -r requirements.txt
+```
+
+`robo2.py` uses the bundled `models/best.pt` relative to the script, independent of the current directory. To use another model or network addresses, set these environment variables before running. Example in PowerShell:
+
+```powershell
+$env:ESP32_IP = "192.168.1.50"  # Servo controller
+$env:ESP32_CAPTURE_URL = "http://192.168.1.51/capture"
+# Optional: $env:YOLO_WEIGHTS = "C:\path\to\custom.pt"
+python robo2.py
+```
+
+The historical address defaults are retained for the original setup. Match the addresses, UDP port and firmware to your actual devices. Running the controller connects to hardware; dependency installation alone is not a hardware validation. Model training, camera calibration and gains remain specific to the documented experiment.
+
+`configs/data.yaml` points to the bundled dataset through paths relative to the configuration file instead of a personal Google Drive folder. Existing datasets, models and result artifacts are retained. New experiment CSV/video files and Python caches are ignored by Git.
+
+Configuration checks do not contact hardware or load model weights:
+
+```sh
+python -m unittest discover -s tests -v
+```
+
 ---
 
 ## Abstract
