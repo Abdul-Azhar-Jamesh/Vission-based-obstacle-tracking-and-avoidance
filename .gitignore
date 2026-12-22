@@ -5,3 +5,8 @@ __pycache__/
 /experiment_log.csv
 /experiment_output.mp4
 .env
+dataset/**/labels.cache
+runs/
+*.pth
+*.mp4
+secrets.h
