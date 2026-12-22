@@ -1,3 +1,17 @@
+# Robotic Fish: Vision-Based Obstacle Tracking and Avoidance
+
+Autonomous robotic fish navigation: ESP32-CAM frames, HPNN-guided image enhancement, YOLOv8n obstacle detection, artificial potential field steering, and MPU6050 IMU heading stabilization driving an MG995 servo.
+
+## Results
+
+Indoor hardware-in-the-loop testing: mAP@50 0.733, mAP@50-95 0.456, recall about 0.71, about 5 FPS, 380-500 ms latency.
+
+## Tech
+
+Python, YOLOv8n, ESP32-CAM, MPU6050, APF + PD control
+
+---
+
 # Vision-Based Obstacle Tracking and IMU for Robotic Fish Steering Navigation
 
 A vision-inertial navigation framework for autonomous robotic fish that combines **HPNN-guided Adaptive Image Enhancement (AIE)**, **YOLOv8 underwater obstacle detection**, **Artificial Potential Field (APF) navigation**, and **MPU6050-based heading stabilization**.
